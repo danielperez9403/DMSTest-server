@@ -3,58 +3,142 @@ using webapi.Schema;
 
 namespace webapi.Services
 {
+    /// <summary>
+    /// Service for loading and managing mock dealer and car data from JSON files.
+    /// </summary>
     public class MockDataService
     {
-        public MockDataService() 
-        {
-            CreateDealers();
-            CreateCars();
-        }
-
         public List<DealerBase>? dealers;
 
-        private void CreateDealers()
+        /// <summary>
+        /// Initializes the MockDataService and loads data from JSON files.
+        /// </summary>
+        public MockDataService()
         {
-            dealers = new List<DealerBase>
-            {
-                new Dealer1 { Id = 1, Name = "Dealer 1", Status = "Active", Cars = new List<Car>() },
-                new Dealer2 { Id = 2, Name = "Dealer 2", Status = "Active", Cars = new List<Car>() }
-            };
+            LoadDealersFromJson();
+            LoadCarsFromJson();
         }
 
-
-        private void CreateCars()
+        /// <summary>
+        /// Loads dealer data from the JSON file and initializes the dealers list.
+        /// </summary>
+        private void LoadDealersFromJson()
         {
-            var dealer1 = dealers[0];
-            dealer1.Cars.Add(new Car { Dealer = dealer1, Brand = "Ford", Model = "Bronco", Price = 34500, Mileage = 0, Color = "Red" });
-            dealer1.Cars.Add(new Car { Dealer = dealer1, Brand = "Ford", Model = "Bronco", Price = 30000, Mileage = 10000, Color = "Blue" });
-            dealer1.Cars.Add(new Car { Dealer = dealer1, Brand = "Ford", Model = "Ranger", Price = 27400, Mileage = 0, Color = "Silver" });
-            dealer1.Cars.Add(new Car { Dealer = dealer1, Brand = "Chrysler", Model = "300", Price = 36640, Mileage = 0, Color = "Gray" });
-            dealer1.Cars.Add(new Car { Dealer = dealer1, Brand = "Chrysler", Model = "Pacifica", Price = 25000, Mileage = 63000, Color = "Granite Crystal" });
-            dealer1.Cars.Add(new Car { Dealer = dealer1, Brand = "Chevrolet", Model = "Camaro", Price = 29700, Mileage = 0, Color = "Rapid Blue" });
+            var dataPath = GetDataFilePath("dealers.json");
+            if (!File.Exists(dataPath))
+            {
+                throw new FileNotFoundException($"Dealers data file not found at {dataPath}");
+            }
 
+            var jsonContent = File.ReadAllText(dataPath);
+            var dealerData = JsonConvert.DeserializeObject<List<DealerDto>>(jsonContent);
 
+            dealers = new List<DealerBase>();
 
-            var dealer2 = dealers[1];
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Chevrolet", Model = "Camaro", Price = 29700, Mileage = 0, Color = "Rapid Blue" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Chevrolet", Model = "Camaro", Price = 28500, Mileage = 27000, Color = "Gray" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Chevrolet", Model = "Malibu", Price = 31450, Mileage = 0, Color = "Black" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Ford", Model = "Ranger", Price = 27400, Mileage = 0, Color = "Silver" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Chrysler", Model = "Pacifica", Price = 25000, Mileage = 63000, Color = "Granite Crystal" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Chevrolet", Model = "Suburban", Price = 37000, Mileage = 0, Color = "Black" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Buick", Model = "Verano", Price = 24000, Mileage = 15000, Color = "Silver" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Buick", Model = "Enclave", Price = 35000, Mileage = 50000, Color = "White" });
-            dealer2.Cars.Add(new Car { Dealer = dealer2, Brand = "Lincoln", Model = "Continental", Price = 75000, Mileage = 10000, Color = "Black" });
+            if (dealerData != null)
+            {
+                foreach (var dto in dealerData)
+                {
+                    DealerBase dealer;
+
+                    // Create appropriate dealer type based on dealerType field
+                    if (dto.DealerType == "Dealer1")
+                    {
+                        dealer = new Dealer1
+                        {
+                            Id = dto.Id,
+                            Name = dto.Name,
+                            Status = dto.Status,
+                            Cars = new List<Car>()
+                        };
+                    }
+                    else if (dto.DealerType == "Dealer2")
+                    {
+                        dealer = new Dealer2
+                        {
+                            Id = dto.Id,
+                            Name = dto.Name,
+                            Status = dto.Status,
+                            Cars = new List<Car>()
+                        };
+                    }
+                    else
+                    {
+                        dealer = new DealerBase
+                        {
+                            Id = dto.Id,
+                            Name = dto.Name,
+                            Status = dto.Status,
+                            Cars = new List<Car>()
+                        };
+                    }
+
+                    dealers.Add(dealer);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Loads car data from the JSON file and associates cars with their respective dealers.
+        /// </summary>
+        private void LoadCarsFromJson()
+        {
+            var dataPath = GetDataFilePath("cars.json");
+            if (!File.Exists(dataPath))
+            {
+                throw new FileNotFoundException($"Cars data file not found at {dataPath}");
+            }
+
+            var jsonContent = File.ReadAllText(dataPath);
+            var carData = JsonConvert.DeserializeObject<List<CarDto>>(jsonContent);
+
+            if (carData != null && dealers != null)
+            {
+                foreach (var carDto in carData)
+                {
+                    var dealer = dealers.FirstOrDefault(d => d.Id == carDto.DealerId);
+                    if (dealer != null)
+                    {
+                        var car = new Car
+                        {
+                            Brand = carDto.Brand,
+                            Model = carDto.Model,
+                            Price = carDto.Price,
+                            Mileage = carDto.Mileage,
+                            Color = carDto.Color,
+                            Dealer = dealer
+                        };
+
+                        dealer.Cars.Add(car);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Resolves the full path to a data file in the Data directory.
+        /// Uses the content root path from the application context.
+        /// </summary>
+        /// <param name="fileName">The name of the data file (e.g., "dealers.json")</param>
+        /// <returns>The full path to the data file</returns>
+        private string GetDataFilePath(string fileName)
+        {
+            // Get the directory of the current executable or use the base directory for ASP.NET Core
+            var baseDir = AppContext.BaseDirectory;
+            return Path.Combine(baseDir, "Data", fileName);
         }
 
         public string GetCars(int? dealerId) 
         {
             var carList = new List<Car>();
-            var currentDealer = dealers.Find(d => d.Id == dealerId);
-
-            if (currentDealer != null)
+            
+            if (dealers != null)
             {
-                carList = currentDealer.Cars;
+                var currentDealer = dealers.Find(d => d.Id == dealerId);
+                if (currentDealer != null)
+                {
+                    carList = currentDealer.Cars;
+                }
             }
 
             var jsonData = JsonConvert.SerializeObject(new { cars = carList }, Formatting.Indented, 
@@ -68,7 +152,12 @@ namespace webapi.Services
 
         public string GetDealers()
         {
-            var dealersInfo = dealers.Select(d => new { Id = d.Id, Name = d.Name}).ToList();
+            var dealersInfo = new List<dynamic>();
+            if (dealers != null)
+            {
+                dealersInfo = dealers.Select(d => new { Id = d.Id, Name = d.Name }).Cast<dynamic>().ToList();
+            }
+
             var jsonData = JsonConvert.SerializeObject(new { dealers = dealersInfo }, Formatting.Indented,
                 new JsonSerializerSettings()
                 {
@@ -77,5 +166,47 @@ namespace webapi.Services
 
             return jsonData;
         }
+    }
+
+    /// <summary>
+    /// Data Transfer Object for dealer data from JSON files.
+    /// </summary>
+    internal class DealerDto
+    {
+        [JsonProperty("id")]
+        public int Id { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; } = string.Empty;
+
+        [JsonProperty("status")]
+        public string Status { get; set; } = "Inactive";
+
+        [JsonProperty("dealerType")]
+        public string DealerType { get; set; } = "DealerBase";
+    }
+
+    /// <summary>
+    /// Data Transfer Object for car data from JSON files.
+    /// </summary>
+    internal class CarDto
+    {
+        [JsonProperty("dealerId")]
+        public int DealerId { get; set; }
+
+        [JsonProperty("brand")]
+        public string Brand { get; set; } = string.Empty;
+
+        [JsonProperty("model")]
+        public string Model { get; set; } = string.Empty;
+
+        [JsonProperty("price")]
+        public int Price { get; set; }
+
+        [JsonProperty("mileage")]
+        public int Mileage { get; set; }
+
+        [JsonProperty("color")]
+        public string Color { get; set; } = string.Empty;
     }
 }
