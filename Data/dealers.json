@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "name": "Dealer 1",
+    "status": "Active",
+    "dealerType": "Dealer1"
+  },
+  {
+    "id": 2,
+    "name": "Dealer 2",
+    "status": "Active",
+    "dealerType": "Dealer2"
+  }
+]

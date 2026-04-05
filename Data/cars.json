@@ -1,0 +1,122 @@
+[
+  {
+    "dealerId": 1,
+    "brand": "Ford",
+    "model": "Bronco",
+    "price": 34500,
+    "mileage": 0,
+    "color": "Red"
+  },
+  {
+    "dealerId": 1,
+    "brand": "Ford",
+    "model": "Bronco",
+    "price": 30000,
+    "mileage": 10000,
+    "color": "Blue"
+  },
+  {
+    "dealerId": 1,
+    "brand": "Ford",
+    "model": "Ranger",
+    "price": 27400,
+    "mileage": 0,
+    "color": "Silver"
+  },
+  {
+    "dealerId": 1,
+    "brand": "Chrysler",
+    "model": "300",
+    "price": 36640,
+    "mileage": 0,
+    "color": "Gray"
+  },
+  {
+    "dealerId": 1,
+    "brand": "Chrysler",
+    "model": "Pacifica",
+    "price": 25000,
+    "mileage": 63000,
+    "color": "Granite Crystal"
+  },
+  {
+    "dealerId": 1,
+    "brand": "Chevrolet",
+    "model": "Camaro",
+    "price": 29700,
+    "mileage": 0,
+    "color": "Rapid Blue"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Chevrolet",
+    "model": "Camaro",
+    "price": 29700,
+    "mileage": 0,
+    "color": "Rapid Blue"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Chevrolet",
+    "model": "Camaro",
+    "price": 28500,
+    "mileage": 27000,
+    "color": "Gray"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Chevrolet",
+    "model": "Malibu",
+    "price": 31450,
+    "mileage": 0,
+    "color": "Black"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Ford",
+    "model": "Ranger",
+    "price": 27400,
+    "mileage": 0,
+    "color": "Silver"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Chrysler",
+    "model": "Pacifica",
+    "price": 25000,
+    "mileage": 63000,
+    "color": "Granite Crystal"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Chevrolet",
+    "model": "Suburban",
+    "price": 37000,
+    "mileage": 0,
+    "color": "Black"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Buick",
+    "model": "Verano",
+    "price": 24000,
+    "mileage": 15000,
+    "color": "Silver"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Buick",
+    "model": "Enclave",
+    "price": 35000,
+    "mileage": 50000,
+    "color": "White"
+  },
+  {
+    "dealerId": 2,
+    "brand": "Lincoln",
+    "model": "Continental",
+    "price": 75000,
+    "mileage": 10000,
+    "color": "Black"
+  }
+]
