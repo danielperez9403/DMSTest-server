@@ -131,11 +131,14 @@ namespace webapi.Services
         public string GetCars(int? dealerId) 
         {
             var carList = new List<Car>();
-            var currentDealer = dealers.Find(d => d.Id == dealerId);
-
-            if (currentDealer != null)
+            
+            if (dealers != null)
             {
-                carList = currentDealer.Cars;
+                var currentDealer = dealers.Find(d => d.Id == dealerId);
+                if (currentDealer != null)
+                {
+                    carList = currentDealer.Cars;
+                }
             }
 
             var jsonData = JsonConvert.SerializeObject(new { cars = carList }, Formatting.Indented, 
@@ -149,7 +152,12 @@ namespace webapi.Services
 
         public string GetDealers()
         {
-            var dealersInfo = dealers.Select(d => new { Id = d.Id, Name = d.Name}).ToList();
+            var dealersInfo = new List<dynamic>();
+            if (dealers != null)
+            {
+                dealersInfo = dealers.Select(d => new { Id = d.Id, Name = d.Name }).Cast<dynamic>().ToList();
+            }
+
             var jsonData = JsonConvert.SerializeObject(new { dealers = dealersInfo }, Formatting.Indented,
                 new JsonSerializerSettings()
                 {
